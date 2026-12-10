@@ -139,13 +139,12 @@ func (w *remoteWriter) Update(
 }
 
 func (w *remoteWriter) GeneratePassword(ctx context.Context) (Password, error) {
-	var response struct {
-		Password Password `json:"password"`
-	}
-	if err := w.call(ctx, http.MethodPost, fmt.Sprintf("%s/api/generate_password/", w.url.String()), nil, &response); err != nil {
+	// TeamVault answers with a bare JSON string, not an object.
+	var response Password
+	if err := w.call(ctx, http.MethodGet, fmt.Sprintf("%s/api/generate_password/", w.url.String()), nil, &response); err != nil {
 		return "", err
 	}
-	return response.Password, nil
+	return response, nil
 }
 
 func (w *remoteWriter) call(ctx context.Context, method, url string, body any, response any) error {

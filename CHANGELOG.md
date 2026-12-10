@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- fix: generate passwords via `GET /api/generate_password/`. The endpoint is GET-only and answers with a bare JSON string, so `create --generate` and `update --generate` no longer fail with `405 Method "POST" not allowed`.
+- fix: bump `golang.org/x/net` to v0.64.0 to clear trivy CVE-2026-97044 / CVE-2026-97047, with the indirect `x/sys`, `x/text`, `x/tools`, `x/sync` and `x/term` bumps it requires
+
 ## v5.11.4
 
 - chore: migrate the Homebrew cask quarantine hook from the deprecated `install` stanza to `install_steps` (goreleaser#6873) and bump the goreleaser action pin to v2.20.1 so the new key is accepted
