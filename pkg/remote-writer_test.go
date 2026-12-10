@@ -260,18 +260,18 @@ var _ = Describe("RemoteWriter", func() {
 	})
 
 	Describe("GeneratePassword", func() {
-		It("POSTs to /api/generate_password/ and returns the password", func() {
+		It("GETs /api/generate_password/ and returns the password", func() {
 			server.RouteToHandler(
-				http.MethodPost,
+				http.MethodGet,
 				"/api/generate_password/",
 				ghttp.CombineHandlers(
-					ghttp.VerifyRequest(http.MethodPost, "/api/generate_password/"),
+					ghttp.VerifyRequest(http.MethodGet, "/api/generate_password/"),
 					ghttp.VerifyBasicAuth(username, password),
 					ghttp.VerifyContentType("application/json"),
 					func(resp http.ResponseWriter, req *http.Request) {
 						resp.WriteHeader(http.StatusOK)
 						//nolint:errcheck
-						fmt.Fprint(resp, `{"password": "gen3rat3d"}`)
+						fmt.Fprint(resp, `"gen3rat3d"`)
 					},
 				),
 			)
@@ -284,7 +284,7 @@ var _ = Describe("RemoteWriter", func() {
 
 		It("returns auth error on 401", func() {
 			server.RouteToHandler(
-				http.MethodPost,
+				http.MethodGet,
 				"/api/generate_password/",
 				ghttp.RespondWith(http.StatusUnauthorized, nil),
 			)
