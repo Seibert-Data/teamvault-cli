@@ -62,7 +62,7 @@ security add-generic-password -U -s teamvault-cli -a "$(jq -r .url ~/.teamvault.
 
 ```bash
 # 1. Build a fresh binary (NOT the installed one) — one binary, all subcommands
-go build -C ~/Documents/workspaces/sm-teamvault-cli -o /tmp/new-teamvault-cli .
+go build -C $HOME/code/sm-teamvault-cli -o /tmp/new-teamvault-cli .
 
 # 2. Walk each active scenario by hand
 #    Each file's Setup → Action → Expected must pass.
@@ -231,4 +231,4 @@ When the daemon's `autoRelease` runs, only the bottom half of this list is neede
 - `scenarios/` — the regression suite this gate runs
 - `.dark-factory.yaml` — `autoRelease: true` field controls the auto-tag behavior
 - `specs/completed/` — the behavioral contracts for everything in the latest version
-- `~/Documents/workspaces/dark-factory/docs/release-process.md` — how `autoRelease` works in projects that use dark-factory (this is one of them)
+- `$HOME/code/dark-factory/docs/release-process.md` — how `autoRelease` works in projects that use dark-factory (this is one of them)

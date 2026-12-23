@@ -13,7 +13,7 @@ Covered cases: `password`, `username`, `url`, `file`, `config parse`, `config ge
 ## Setup
 
 ```bash
-source ~/Documents/workspaces/sm-teamvault-cli/scenarios/helper/lib.sh
+source $HOME/code/sm-teamvault-cli/scenarios/helper/lib.sh
 build_binaries      # builds teamvault-cli + fakevault to a temp dir, sets $TV
 start_fakevault     # starts the server, writes a temp config (url+user+pass), exports TEAMVAULT_CONFIG
 ```

@@ -10,7 +10,7 @@ Assumes a working legacy `~/.teamvault.json` (url + user, no `pass`) with the pa
 
 ## Setup
 
-- [ ] `go build -C ~/Documents/workspaces/sm-teamvault-cli-defaultconfig -o /tmp/teamvault-cli .`
+- [ ] `go build -C $HOME/code/sm-teamvault-cli-defaultconfig -o /tmp/teamvault-cli .`
 - [ ] `TV_KEY=${TV_PROBE_KEY:-lO4K1w}`
 - [ ] `[ -f ~/.teamvault.json ]` (legacy config exists)
 - [ ] `TV_XDG=$(mktemp -d)` (temp XDG root)

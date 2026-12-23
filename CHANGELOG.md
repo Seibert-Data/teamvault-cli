@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- docs: name the new code folder in docs and scenarios
+- chore: bump Go to 1.27.5 to clear GO-2026-7038 (encoding/json stdlib advisory)
+
 ## v5.11.5
 
 - fix: generate passwords via `GET /api/generate_password/`. The endpoint is GET-only and answers with a bare JSON string, so `create --generate` and `update --generate` no longer fail with `405 Method "POST" not allowed`.
