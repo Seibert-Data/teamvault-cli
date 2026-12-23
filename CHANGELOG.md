@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v5.11.6
 
 - docs: name the new code folder in docs and scenarios
 - chore: bump Go to 1.27.5 to clear GO-2026-7038 (encoding/json stdlib advisory)
