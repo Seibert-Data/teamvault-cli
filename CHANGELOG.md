@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- docs: name the new code folder in docs and scenarios
+
 ## v5.11.5
 
 - fix: generate passwords via `GET /api/generate_password/`. The endpoint is GET-only and answers with a bare JSON string, so `create --generate` and `update --generate` no longer fail with `405 Method "POST" not allowed`.
