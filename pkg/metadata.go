@@ -31,6 +31,8 @@ type Metadata struct {
 	Description Description `json:"description"`
 }
 
+//counterfeiter:generate -o mocks/metadata_reader.go --fake-name MetadataReader . MetadataReader
+
 // MetadataReader reads a secret's metadata without requesting its password or
 // file. Every Connector this package creates implements it. It is separate from
 // Connector so that adding it does not break external Connector implementations;
