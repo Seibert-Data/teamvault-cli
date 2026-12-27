@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v5.12.0
 
 - feat(cli): add `name` and `description` subcommands, add both fields to `info`, and add `info --metadata-only`, so every field `update` writes can be read back. None of `name`, `description` and `info --metadata-only` requests the password or file. The existing `info` lines and JSON keys are unchanged. Adds the `MetadataReader` interface next to `Connector`, so external implementers keep compiling.
 
