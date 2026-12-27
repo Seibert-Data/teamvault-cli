@@ -57,6 +57,8 @@ teamvault-cli password --teamvault-key <KEY>    # the password
 teamvault-cli username --teamvault-key <KEY>    # the username
 teamvault-cli url      --teamvault-key <KEY>    # the URL
 teamvault-cli file     --teamvault-key <KEY>    # a stored file
+teamvault-cli description <KEY>                 # the description (no password request)
+teamvault-cli info <KEY> --metadata-only        # name, username, url, description (no password request)
 ```
 
 Output is the raw value with **no trailing newline**, so it composes directly:

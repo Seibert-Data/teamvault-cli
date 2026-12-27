@@ -155,7 +155,8 @@ func main() {
 	st := newStore()
 	mux := http.NewServeMux()
 
-	// GET /api/secrets/{key}/ — secret metadata (username, url, current_revision).
+	// GET /api/secrets/{key}/ — secret metadata (name, username, url,
+	// description, current_revision); never the password or file.
 	mux.HandleFunc("GET /api/secrets/{key}/", func(w http.ResponseWriter, r *http.Request) {
 		if !authOK(w, r) {
 			return
@@ -166,8 +167,10 @@ func main() {
 			return
 		}
 		writeJSON(w, map[string]any{
-			"username": s.Username,
-			"url":      s.URL,
+			"name":        s.Name,
+			"username":    s.Username,
+			"url":         s.URL,
+			"description": s.Description,
 			"current_revision": fmt.Sprintf(
 				"http://%s/api/secret-revisions/%s/",
 				r.Host,

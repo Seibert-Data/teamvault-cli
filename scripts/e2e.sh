@@ -88,6 +88,20 @@ assert_eq "read back updated password" "updated-secret-pw" "$("$TV" password --t
 assert_eq "read back updated username"                  "wse-user-renamed"  "$("$TV" username --teamvault-key "$NEW_KEY")"
 assert_eq "password unchanged by metadata-only update" "updated-secret-pw" "$("$TV" password --teamvault-key "$NEW_KEY")"
 
+# Every field `update` writes reads back by key, name and description included.
+"$TV" update "$NEW_KEY" --name wse-renamed --url https://wse.example --username wse-final \
+	--description "used by e2e, expires never" >/dev/null
+assert_eq "read back updated name"        "wse-renamed"                "$("$TV" name "$NEW_KEY")"
+assert_eq "read back updated url"         "https://wse.example"        "$("$TV" url "$NEW_KEY")"
+assert_eq "read back updated username (all fields)" "wse-final"        "$("$TV" username "$NEW_KEY")"
+assert_eq "read back updated description" "used by e2e, expires never" "$("$TV" description "$NEW_KEY")"
+printf 'wse-file-content' >"$WORK_DIR/wse-file"
+"$TV" update "$NEW_KEY" --file "$WORK_DIR/wse-file" >/dev/null
+assert_eq "read back updated file"        "$(base64 <"$WORK_DIR/wse-file" | tr -d '\n')" "$("$TV" file "$NEW_KEY")"
+assert_eq "info --metadata-only has no secret" \
+	'{"description":"used by e2e, expires never","name":"wse-renamed","url":"https://wse.example","username":"wse-final"}' \
+	"$("$TV" info "$NEW_KEY" --metadata-only --json)"
+
 # --- Scenario 009: htpasswd derives a user:bcrypt line from a secret ---------
 
 # Seeded fixture (demo -> username demo-user / password demo-pass-123): the

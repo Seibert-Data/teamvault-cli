@@ -41,6 +41,23 @@ func (t *dummyConnector) File(ctx context.Context, key Key) (File, error) {
 	return File(result), nil
 }
 
+func (t *dummyConnector) Metadata(ctx context.Context, key Key) (Metadata, error) {
+	user, err := t.User(ctx, key)
+	if err != nil {
+		return Metadata{}, err
+	}
+	url, err := t.Url(ctx, key)
+	if err != nil {
+		return Metadata{}, err
+	}
+	return Metadata{
+		Name:        Name(key + "-name"),
+		Username:    user,
+		Url:         url,
+		Description: Description(key + "-description"),
+	}, nil
+}
+
 func (t *dummyConnector) Search(ctx context.Context, search string) ([]SearchResult, error) {
 	return nil, nil
 }

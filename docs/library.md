@@ -38,6 +38,19 @@ file, err := conn.File(ctx, teamvault.Key("abc123"))
 keys, err := conn.Search(ctx, "database")
 ```
 
+## Reading metadata without the secret
+
+`MetadataReader` reads a secret's name, username, URL and description without requesting its password or file. Every connector in this package implements it; it is separate from `Connector` so that other implementations keep compiling:
+
+```go
+if reader, ok := conn.(teamvault.MetadataReader); ok {
+	metadata, err := reader.Metadata(ctx, teamvault.Key("AbC123"))
+	// metadata.Name, metadata.Username, metadata.Url, metadata.Description
+}
+```
+
+The cache and disk-fallback connectors pass metadata reads through uncached.
+
 ## Connector variants
 
 Wrap `NewRemoteConnector` to add behavior:
