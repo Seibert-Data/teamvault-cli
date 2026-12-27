@@ -33,7 +33,7 @@ Library import path: `github.com/Seibert-Data/teamvault-cli/v5/pkg` (package `te
 
 - **Binary at the module root** — `main.go` lives at root so `go install …/v5@latest` produces a `teamvault-cli` binary. Do **not** reintroduce a `cmd/` dir.
 - **Library stays in `pkg/`** (flat, `package teamvault`) with `pkg/factory/` split out — per [go-package-layout-guide](https://github.com/bborbe/coding-guidelines/blob/master/docs/go-package-layout-guide.md). Root holds only `main.go` + `pkg/`.
-- **Secret readers print with NO trailing newline** — `password`/`username`/`url`/`file` output the raw value so `curl -u "$(… password …)"` is basic-auth-safe. Do not add a newline.
+- **Secret readers print with NO trailing newline** — `password`/`username`/`url`/`file`/`name`/`description` output the raw value so `curl -u "$(… password …)"` is basic-auth-safe. Do not add a newline.
 - **`KeychainServiceName = "teamvault-cli"`** (`pkg/keychain.go`) is the macOS Keychain storage key — renaming it orphans every user's stored credential. Treat as stable.
 - **Persistent flags are seeded from `TEAMVAULT_*` env vars** — preserves the `.envrc`/direnv contract. Keep the arg + env names exactly.
 - **Write surface is deliberate and closed** — `login` writes only to the local Keychain; `create`, `update`, `htpasswd`, `share` and `shares` call the TeamVault API. Add a command only when the server already exposes the operation and the CLI can print a per-item result the operator can check; `share`/`shares` exist because a grant made by hand in the web UI leaves no record of what succeeded.

@@ -64,6 +64,16 @@ func (d *diskFallback) File(ctx context.Context, key Key) (File, error) {
 	})
 }
 
+// Metadata is not cached: it exists to verify what the server holds, and a stale
+// answer would defeat that.
+func (d *diskFallback) Metadata(ctx context.Context, key Key) (Metadata, error) {
+	reader, ok := d.connector.(MetadataReader)
+	if !ok {
+		return Metadata{}, errors.Errorf(ctx, "connector %T cannot read metadata", d.connector)
+	}
+	return reader.Metadata(ctx, key)
+}
+
 func (d *diskFallback) Search(ctx context.Context, key string) ([]SearchResult, error) {
 	return d.connector.Search(ctx, key)
 }

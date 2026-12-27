@@ -7,6 +7,8 @@ package teamvault
 import (
 	"context"
 	"sync"
+
+	"github.com/bborbe/errors"
 )
 
 // NewCacheConnector creates a new Connector that caches responses from the underlying connector.
@@ -91,6 +93,16 @@ func (c *cacheConnector) File(ctx context.Context, key Key) (File, error) {
 		c.mu.Unlock()
 	}
 	return value, err
+}
+
+// Metadata is not cached: it exists to verify what the server holds, and a stale
+// answer would defeat that.
+func (c *cacheConnector) Metadata(ctx context.Context, key Key) (Metadata, error) {
+	reader, ok := c.connector.(MetadataReader)
+	if !ok {
+		return Metadata{}, errors.Errorf(ctx, "connector %T cannot read metadata", c.connector)
+	}
+	return reader.Metadata(ctx, key)
 }
 
 func (c *cacheConnector) Search(ctx context.Context, key string) ([]SearchResult, error) {

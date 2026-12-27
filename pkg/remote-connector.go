@@ -157,6 +157,16 @@ func (r *remoteConnector) Url(ctx context.Context, key Key) (Url, error) {
 	return response.Url, nil
 }
 
+// Metadata reads name, username, url and description from the secret's detail
+// endpoint, which never carries the password or file.
+func (r *remoteConnector) Metadata(ctx context.Context, key Key) (Metadata, error) {
+	var response Metadata
+	if err := r.call(ctx, r.url.String()+secretPath(key), nil, &response, r.createHeader()); err != nil {
+		return Metadata{}, err
+	}
+	return response, nil
+}
+
 func (r *remoteConnector) CurrentRevision(ctx context.Context, key Key) (CurrentRevision, error) {
 	var response struct {
 		CurrentRevision CurrentRevision `json:"current_revision"`

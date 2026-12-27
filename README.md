@@ -97,14 +97,14 @@ With [direnv](https://direnv.net), put the lookups in `.envrc` so a repo's secre
 export DB_PASSWORD="$(teamvault-cli password AbC123)"
 ```
 
-Add `--json` to any of `password`/`username`/`url`/`file` for a keyed JSON object instead of the raw value — useful when piping into `jq` or another JSON-aware tool:
+Add `--json` to any of `password`/`username`/`url`/`file`/`name`/`description` for a keyed JSON object instead of the raw value — useful when piping into `jq` or another JSON-aware tool:
 
 ```bash
 teamvault-cli password AbC123 --json
 # {"password":"s3cr3t"}
 ```
 
-Use `info` to fetch username, url, password, and file in a single call — an aligned table by default, or one JSON object with `--json`:
+Use `info` to fetch username, url, password, file, name, and description in a single call — an aligned table by default, or one JSON object with `--json`:
 
 ```bash
 teamvault-cli info AbC123
@@ -112,10 +112,22 @@ teamvault-cli info AbC123
 # url:      https://example.com
 # password: s3cr3t
 # file:
+# name:     prod-database
+# description: used by the reporting job
 
 teamvault-cli info AbC123 --json
-# {"file":"","password":"s3cr3t","url":"https://example.com","username":"alice"}
+# {"description":"used by the reporting job","file":"","name":"prod-database","password":"s3cr3t","url":"https://example.com","username":"alice"}
 ```
+
+To identify a secret or check an update without touching its value, add `--metadata-only` — it prints name, username, url, and description and never requests the password or file. `name` and `description` read a single field the same way:
+
+```bash
+teamvault-cli info AbC123 --metadata-only
+teamvault-cli description AbC123
+# used by the reporting job
+```
+
+Name and description are never served from the `--cache` disk cache; if the server is unreachable, `info --cache` prints the cached fields and warns that these two are omitted.
 
 Use `search` to find secrets by name — prints an aligned `KEY  NAME` table by default, a JSON array of `{key,name,username,url}` objects with `--json`, bare keys with `--keys-only`, and supports `--limit` to cap results:
 
@@ -186,13 +198,15 @@ Have the agent call `teamvault-cli` for credentials instead of embedding secrets
 | `teamvault-cli username <KEY>` | print a secret's username |
 | `teamvault-cli url <KEY>` | print a secret's URL |
 | `teamvault-cli file <KEY>` | print a secret's file contents |
-| `teamvault-cli info <KEY>` | print username, url, password, and file together |
+| `teamvault-cli name <KEY>` | print a secret's name |
+| `teamvault-cli description <KEY>` | print a secret's description |
+| `teamvault-cli info <KEY>` | print username, url, password, file, name, and description together; `--metadata-only` leaves out password and file |
 | `teamvault-cli search <QUERY>` | search secrets by name and print matching keys |
 | `teamvault-cli htpasswd <KEY>` | print an htpasswd line (`user:bcrypt`) built from the secret's username + password |
 | `teamvault-cli config parse` | render a template from stdin to stdout |
 | `teamvault-cli config generate --source-dir <DIR> --target-dir <DIR>` | render a directory of templates |
 
-Add `--json` to `password`/`username`/`url`/`file`/`info` for JSON output; `search --json` emits an array of `{key,name,username,url}` objects. `search` also supports `--keys-only` (bare key per line for scripting) and `--limit N` (cap results, 0 = no limit). The key may also be given via `--teamvault-key <KEY>` instead of positionally (backward compatible).
+Add `--json` to `password`/`username`/`url`/`file`/`name`/`description`/`info` for JSON output; `search --json` emits an array of `{key,name,username,url}` objects. `search` also supports `--keys-only` (bare key per line for scripting) and `--limit N` (cap results, 0 = no limit). The key may also be given via `--teamvault-key <KEY>` instead of positionally (backward compatible).
 
 Run `teamvault-cli <command> --help` for all flags. Full walkthrough (config, env vars, direnv, agents): **[docs/getting-started.md](docs/getting-started.md)**.
 

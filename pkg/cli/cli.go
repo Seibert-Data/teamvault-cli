@@ -215,6 +215,30 @@ func NewRootCommand(ctx context.Context) *cobra.Command {
 			return conn.File(ctx, key)
 		},
 	))
+	rootCmd.AddCommand(createSecretCommand(
+		ctx,
+		sf,
+		"name",
+		"Retrieve a secret's name from TeamVault",
+		"name",
+		"get name failed",
+		func(ctx context.Context, conn teamvault.Connector, key teamvault.Key) (fmt.Stringer, error) {
+			metadata, err := readMetadata(ctx, conn, key)
+			return metadata.Name, err
+		},
+	))
+	rootCmd.AddCommand(createSecretCommand(
+		ctx,
+		sf,
+		"description",
+		"Retrieve a secret's description from TeamVault",
+		"description",
+		"get description failed",
+		func(ctx context.Context, conn teamvault.Connector, key teamvault.Key) (fmt.Stringer, error) {
+			metadata, err := readMetadata(ctx, conn, key)
+			return metadata.Description, err
+		},
+	))
 	rootCmd.AddCommand(createInfoCommand(ctx, sf))
 	rootCmd.AddCommand(createConfigCommand(ctx, sf))
 	rootCmd.AddCommand(createCreateCommand(ctx, sf))
@@ -250,8 +274,8 @@ func resolveKey(cmd *cobra.Command, args []string) (teamvault.Key, error) {
 	)
 }
 
-// createSecretCommand builds a secret-reader subcommand. The four secret
-// readers (password/username/url/file) differ only in their Use/Short strings,
+// createSecretCommand builds a secret-reader subcommand. The secret
+// readers (password/username/url/file/name/description) differ only in their Use/Short strings,
 // the JSON field name, the connector method invoked, and the error message;
 // this helper captures the shared wiring (positional/--teamvault-key
 // resolution, buildConnector, writeSecret).
@@ -316,95 +340,6 @@ func writeSecret(
 	}
 	if _, err := fmt.Fprintf(out, "%s\n", encoded); err != nil {
 		return errors.Wrapf(ctx, err, "write secret failed")
-	}
-	return nil
-}
-
-// createInfoCommand builds the `info` subcommand, which fetches and prints
-// all four fields (username, url, password, file) for a key in one call.
-// Missing/empty fields print empty rather than erroring, since not every
-// TeamVault secret populates every field.
-func createInfoCommand(ctx context.Context, sf *SharedFlags) *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "info [key]",
-		Short: "Retrieve username, url, password, and file for a TeamVault secret",
-		Args:  cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			key, err := resolveKey(cmd, args)
-			if err != nil {
-				return err
-			}
-			asJSON, _ := cmd.Flags().GetBool("json")
-			conn, err := sf.buildConnector(ctx)
-			if err != nil {
-				return err
-			}
-
-			username, err := conn.User(ctx, key)
-			if err != nil {
-				return errors.Wrap(ctx, err, "get user failed")
-			}
-			url, err := conn.Url(ctx, key)
-			if err != nil {
-				return errors.Wrap(ctx, err, "get url failed")
-			}
-			password, err := conn.Password(ctx, key)
-			if err != nil {
-				return errors.Wrap(ctx, err, "get password failed")
-			}
-			file, err := conn.File(ctx, key)
-			if err != nil {
-				return errors.Wrap(ctx, err, "get file failed")
-			}
-
-			return writeInfo(ctx, cmd.OutOrStdout(), username, url, password, file, asJSON)
-		},
-	}
-
-	var key string
-	cmd.Flags().
-		StringVar(&key, "teamvault-key", "", "teamvault key (alternative to positional argument)")
-	cmd.Flags().Bool("json", false, "print output as a JSON object")
-
-	return cmd
-}
-
-// writeInfo writes the four secret fields to the given writer. In the
-// default mode it writes an aligned "key: value" table; in --json mode it
-// writes a single JSON object with all four fields.
-func writeInfo(
-	ctx context.Context,
-	out io.Writer,
-	username teamvault.User,
-	url teamvault.Url,
-	password teamvault.Password,
-	file teamvault.File,
-	asJSON bool,
-) error {
-	if !asJSON {
-		if _, err := fmt.Fprintf(
-			out,
-			"username: %s\nurl:      %s\npassword: %s\nfile:     %s\n",
-			username,
-			url,
-			password,
-			file,
-		); err != nil {
-			return errors.Wrapf(ctx, err, "write info failed")
-		}
-		return nil
-	}
-	encoded, err := json.Marshal(map[string]string{
-		"username": username.String(),
-		"url":      url.String(),
-		"password": password.String(),
-		"file":     file.String(),
-	})
-	if err != nil {
-		return errors.Wrapf(ctx, err, "marshal json failed")
-	}
-	if _, err := fmt.Fprintf(out, "%s\n", encoded); err != nil {
-		return errors.Wrapf(ctx, err, "write info failed")
 	}
 	return nil
 }
